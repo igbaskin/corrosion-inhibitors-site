@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chemoinformatics Methods for Corrosion Inhibitor Design</title>
+<meta name="description" content="A planning note on the chemoinformatics methods that suit corrosion inhibitor data. Matched molecular pairs, matched series, activity cliffs and scaffold trees are treated as four views of one structure-activity landscape, in which every relation also carries the test conditions. The note covers the normalisation and the noise level of the data, descriptors, models, the design of new compounds, tools for building the database, the expected results and limits, and an order of work.">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f4f6f9; --surface: #ffffff; --ink: #191919; --ink2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+  --border: rgba(11,11,11,0.10); --series: #257de0; --wash: #f1f5fa; --hover: #f3f7fc; --link: #1757ac;
+  --sel: #e4effc; --code: #eef1f5; --rust: #c2552b; --rust-soft: #fbe9e0; --rust-ink: #8f3d1d;
+  --good: #1e7a5a; --good-soft: #dff1ea;
+  --shadow: 0 1px 2px rgba(20,30,45,0.06), 0 4px 14px rgba(20,30,45,0.05);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c; --grid: #303030; --axis: #474747;
+    --border: rgba(255,255,255,0.10); --series: #338ced; --wash: #202326; --hover: #22262b; --link: #84b9f3;
+    --sel: #1d3046; --code: #2a2e33; --rust: #f08a5a; --rust-soft: rgba(240,138,90,0.16); --rust-ink: #f6b594;
+    --good: #6fcfae; --good-soft: rgba(111,207,174,0.15);
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 0; background: var(--page); color: var(--ink);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+a { color: var(--link); }
+.hero { background: linear-gradient(120deg, #17212d 0%, #2b4057 55%, #4a6883 100%); color: #f3f6fa; }
+.hero .in { max-width: 1180px; margin: 0 auto; padding: 44px 24px 40px; display: flex; gap: 32px;
+  align-items: center; justify-content: space-between; }
+.hero h1 { font-size: 2.3rem; line-height: 1.15; margin: 0 0 12px; font-weight: 650; letter-spacing: -0.01em; }
+.hero p { margin: 0; max-width: 62ch; color: #d5dfea; font-size: 1.04rem; }
+.hero .tiles { display: grid; grid-template-columns: repeat(4, 76px); gap: 8px; flex: none; }
+.hero .el { height: 62px; border-radius: 8px; background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16);
+  display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.hero .el b { font-size: 1.25rem; font-weight: 600; line-height: 1.1; }
+.hero .el span { font-size: 0.68rem; color: #c3d1df; }
+.hero .el.main { background: rgba(255,255,255,0.2); }
+@media (max-width: 900px) {
+  .hero .tiles { display: none; }
+  .hero h1 { font-size: 1.8rem; }
+  .hero .in { padding-left: 16px; padding-right: 16px; }
+}
+.wrap { max-width: 1180px; margin: 0 auto; padding: 24px 24px 56px; display: flex; gap: 20px; align-items: flex-start; }
+nav.toc { width: 262px; flex: none; position: sticky; top: 14px; max-height: calc(100vh - 28px); overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow);
+  padding: 14px 14px 12px 16px; font-size: 0.88rem; line-height: 1.4; }
+nav.toc p { font-weight: 650; margin: 0 0 8px; font-size: 0.95rem; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; }
+nav.toc a { display: block; padding: 3px 6px; border-radius: 5px; text-decoration: none; }
+nav.toc a:hover { background: var(--hover); }
+main { flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: var(--shadow); padding: 26px 30px 30px; }
+h2 { font-size: 1.35rem; line-height: 1.25; margin: 38px 0 10px; padding-top: 22px; border-top: 1px solid var(--grid);
+  letter-spacing: -0.005em; }
+main > h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+p { margin: 0 0 12px; }
+.wide { overflow-x: auto; margin: 0 0 16px; border: 1px solid var(--grid); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { border-bottom: 1px solid var(--grid); padding: 7px 10px; text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { background: var(--wash); font-weight: 600; font-size: 0.86rem; color: var(--ink2); }
+figure { margin: 18px 0; border: 1px solid var(--grid); border-radius: 10px; padding: 10px; }
+figure svg { display: block; width: 100%; height: auto; }
+figcaption { font-size: 0.86rem; color: var(--ink2); margin-top: 6px; }
+ol { padding-left: 1.4em; margin: 0 0 12px; }
+ol p { margin: 0 0 4px; }
+@media (prefers-color-scheme: dark) {
+  /* the diagram has its colours in the drawing; these rules give it the dark colours */
+  figure svg [fill="#1c2430"] { fill: var(--ink); }
+  figure svg [fill="#4a5565"] { fill: var(--ink2); }
+  figure svg [fill="#0b5cad"] { fill: var(--series); }
+  figure svg [stroke="#0b5cad"] { stroke: var(--series); }
+}
+@media (max-width: 900px) {
+  .wrap { display: block; padding-left: 16px; padding-right: 16px; }
+  nav.toc { position: static; width: auto; max-height: none; margin: 0 0 16px; }
+  main { padding: 18px 16px 22px; }
+}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+<div>
+<h1>Chemoinformatics Methods for Corrosion Inhibitor Design</h1>
+<p>A planning note on the chemoinformatics methods that suit corrosion inhibitor data. Written on 7 October 2026.</p>
+</div>
+<div class="tiles" aria-hidden="true"><div class="el main"><b>MMP</b><span>matched pairs</span></div><div class="el"><b>MMS</b><span>matched series</span></div><div class="el"><b>AC</b><span>activity cliffs</span></div><div class="el"><b>ST</b><span>scaffold trees</span></div><div class="el"><b>QSPR</b><span>models</span></div><div class="el"><b>GTM</b><span>maps</span></div><div class="el"><b>IE</b><span>efficiency</span></div><div class="el"><b>σ</b><span>noise level</span></div></div>
+</div></header>
+<div class="wrap">
+<nav class="toc">
+<p>Contents</p>
+<ol>
+<li><a href="#scope-and-central-idea">Scope and central idea</a></li>
+<li><a href="#normalization-and-the-noise-floor">Normalization and the noise floor</a></li>
+<li><a href="#matched-molecular-pairs">Matched molecular pairs</a></li>
+<li><a href="#matched-molecular-series">Matched molecular series</a></li>
+<li><a href="#activity-cliffs">Activity cliffs</a></li>
+<li><a href="#scaffold-trees-and-networks">Scaffold trees and networks</a></li>
+<li><a href="#the-integrated-landscape">The integrated landscape</a></li>
+<li><a href="#derived-schema-additions">Derived schema additions</a></li>
+<li><a href="#descriptors-and-representation">Descriptors and representation</a></li>
+<li><a href="#modelling-strategy">Modelling strategy</a></li>
+<li><a href="#prospective-design-and-screening">Prospective design and screening</a></li>
+<li><a href="#database-construction-tooling">Database construction tooling</a></li>
+<li><a href="#chemical-space-visualization">Chemical space visualization</a></li>
+<li><a href="#expected-yield-and-limitations">Expected yield and limitations</a></li>
+<li><a href="#suggested-order-of-work">Suggested order of work</a></li>
+</ol>
+</nav>
+<main>
+<h2 id="scope-and-central-idea">Scope and central idea</h2>
+<p>Matched molecular pairs, matched series, activity cliffs and scaffold trees are not four methods but four views of one graph over the compounds in the database. A single-point transformation is one edge type, membership in a common-core series is another, a ring-pruning step is a third, and a cliff is a label on an edge of the first type whose property difference exceeds the noise floor.</p>
+<p>What makes the corrosion version different from the medicinal-chemistry original is that every edge must carry a second index: the measurement context. In pharma the assay is near enough fixed that the landscape is a function of structure alone. Here the same two molecules can be a cliff in 1 M HCl and indistinguishable in 3.5% NaCl, and that is information rather than noise.</p>
+<p>The object to build is therefore a condition-resolved structure-activity landscape, with edges labelled by both the structural relation and the condition key. No such object appears to exist for corrosion, largely because no database with per-record conditions has been available to build it from. That framing, rather than any single technique below, is the defensible novelty of the programme.</p>
+<h2 id="normalization-and-the-noise-floor">Normalization and the noise floor</h2>
+<p>Everything above this layer depends on it, so it is worth doing once and properly. Four normalizations are needed.</p>
+<p>Structures need consistent tautomers, with thione/thiol forms of mercaptotriazoles and thiadiazoles the main offender. They need an explicit decision on protonation state at the test pH, since in 1 M HCl many of these inhibitors are cationic. Salts and counterions need deliberate handling rather than blind stripping, because for ionic-liquid inhibitors the anion is part of the active species.</p>
+<p>Conditions need a canonical key: metal or alloy grade, medium and its concentration, temperature, inhibitor concentration, immersion time, and measurement technique. Free-text condition fields will silently defeat every condition-keyed analysis downstream.</p>
+<p>The property needs a scale on which differences are additive. Inhibition efficiency is bounded and saturates, so the difference between 96% and 98% is mechanistically comparable to 60% versus 80% while looking negligible. Use the logit, ln(IE/(100 - IE)), which is ln(theta/(1 - theta)) and therefore tied to the adsorption constant through a Langmuir isotherm. Where papers report K_ads or dG_ads, prefer those. Compare at equal molar rather than equal mass concentration, since a CH2 homologation changes the molar dose at fixed ppm.</p>
+<p>The noise floor is the quiet linchpin of the whole programme. Estimate it empirically: find compounds measured in more than one study under nominally matching conditions, and compute the spread of logit IE across those replicates. That one number sets the cliff threshold, decides what counts as a tie in a series ordering, and tells you how much of any transformation rule&#39;s spread is real.</p>
+<h2 id="matched-molecular-pairs">Matched molecular pairs</h2>
+<p>MMP quantifies exactly the single-point changes that corrosion SAR folklore already talks about qualitatively. Methoxy to hydroxy on an aromatic ring, O to S in a heterocycle, one CH2 of homologation, ortho versus para placement, an added ring nitrogen: averaged over enough pairs, each becomes a transformation rule with an expected effect and a spread.</p>
+<p>The pairing must be condition-keyed. Realistically that means pairs drawn from within a single paper, where a group studied a congeneric series side by side under one protocol. Cross-paper pairs should be retained as a separate, lower-confidence tier rather than mixed in.</p>
+<p>Pair enumeration and rule aggregation are handled by mmpdb, which uses RDKit and Hussain-Rea fragmentation and supports environment radius, so a transformation can be conditioned on its local surroundings. Require a minimum support before trusting a rule, ideally four or five pairs from more than one source.</p>
+<p>Expect modest yield. Corrosion gives hundreds to a few thousand compounds, heavily clustered into congeneric series. The clustering helps pair counts but limits the number of distinct transformations with adequate support to perhaps a few dozen. The realistic use is a quantitative SAR layer for ranking modifications of a known lead, not a generative engine.</p>
+<h2 id="matched-molecular-series">Matched molecular series</h2>
+<p>MMS is probably the better-suited of the two, because it works on ordering rather than on absolute differences. A matched series is a set of compounds sharing one core with a single variable position and three or more substituents there; the matched pair is the degenerate length-2 case.</p>
+<p>The predictive approach of O&#39;Boyle and co-workers takes the rank order of substituents within a series, finds other series over the same substituents with the same ordering, and ranks candidate new substituents by how often they outperform the ones already present. Because the inference is rank-based, it is invariant under any monotone rescaling of the property. That is precisely the pathology of corrosion data: saturation near 100%, condition-dependent offsets, and concentration sensitivity all distort numeric deltas while leaving within-series ordering largely intact.</p>
+<p>The corrosion literature is already shaped like matched series. A typical paper reports three to six congeners under one condition set: Schiff bases differing in the para substituent, substituted benzimidazoles or triazoles, a homologous alkyl series, pyridinium or imidazolium salts with varying tail length. Each such paper contributes one or two clean series by construction. The series, not the pair, is arguably the natural unit of the database.</p>
+<p>Order matching will not work at this scale. The published method leans on millions of series mined from ChEMBL; corrosion will yield a few hundred, and the space of orderings grows factorially, so exact matches will mostly return nothing. The workaround is a global ranking model: treat every within-series comparison as a pairwise contest (&quot;A beats B at this position in this context&quot;) and fit a Bradley-Terry or Elo-style model over substituents, optionally with context as a covariate. This pools evidence from many short series into one consensus substituent scale with confidence intervals, and still never requires commensurable IE values across studies.</p>
+<p>Two practical constraints. Differences below the noise floor must be treated as ties, which near 95% IE means roughly two percentage points. A series needs at least three, realistically four, non-tied points to carry ordering information.</p>
+<h2 id="activity-cliffs">Activity cliffs</h2>
+<p>There is a mechanistic reason to expect fewer genuine cliffs here than in medicinal chemistry. A protein pocket punishes an added methyl because binding demands shape complementarity at a defined site; a metal surface does not. Adsorption is multivalent, non-specific, tolerant of reorientation, and occurs on a heterogeneous surface with steps and a pre-adsorbed anion layer. The default landscape should be rolling rather than cliff-ridden, which makes a reproducible cliff informative precisely because it is unexpected.</p>
+<p>Use the matched-pair formulation rather than a continuous similarity index: it names the structural change instead of only reporting that two fingerprints were close, and it avoids arbitrary fingerprint cutoffs. Define a cliff as a same-condition pair whose logit IE difference exceeds roughly three times the empirical noise floor.</p>
+<p>The cliff classes worth expecting:</p>
+<div class="wide"><table><thead><tr><th>Class</th><th>Mechanism</th><th>Typical signature</th></tr></thead><tbody><tr><td>Protonation switch</td><td>Substituent shifts pKa across the test pH, switching between neutral and cationic adsorption</td><td>Invisible to any 2D descriptor; needs computed pKa</td></tr><tr><td>Anchor atom change</td><td>Replacement or removal of the single donor atom, especially O to S</td><td>Large effect from a one-atom change</td></tr><tr><td>Chelation geometry</td><td>Donor placement enables or breaks bidentate binding to surface Fe</td><td>Ortho/para pairs differ wildly, meta/para do not</td></tr><tr><td>Film formation</td><td>Loss of a group capable of surface polymerization</td><td>Propargyl versus allyl versus saturated analogs on steel</td></tr><tr><td>Solubility threshold</td><td>Chain length crossing a solubility or micellization limit</td><td>Non-monotonic series with an abrupt collapse</td></tr><tr><td>Solution-phase competition</td><td>Added strong chelator sequesters metal ions in bulk instead of protecting the surface</td><td>Activity falls despite stronger donor set</td></tr></tbody></table></div>
+<p>Most apparent cliffs will not be chemistry at all. Different inhibitor concentration, immersion time, steel grade, or technique can manufacture a thirty-point difference between near-identical structures. That is a nuisance for mechanism and a gift for data quality: cliff detection is an efficient triage queue for extraction errors and under-specified conditions, which fits alongside the existing provenance and schema audits.</p>
+<p>The most valuable use is model validation. Activity cliffs are the specific failure mode of descriptor-based and ML QSAR, since near-identical inputs cannot produce distant outputs and cliff compounds get predicted toward the series mean. A global R-squared over a cliff-containing set is flattered by the smooth majority. Reporting performance separately on cliff and non-cliff subsets, as the MoleculeACE benchmarking work did in medicinal chemistry, is a much stronger claim and is a result this field has not seen.</p>
+<p>Cliffs also diagnose which descriptors are missing. Cliffs clustering around protonation changes call for computed pKa and modelling of the species actually present. Cliffs around donor-atom swaps call for local electronic descriptors at the donor rather than whole-molecule HOMO/LUMO. Cliffs around chain length call for a solubility term with non-monotonic form.</p>
+<h2 id="scaffold-trees-and-networks">Scaffold trees and networks</h2>
+<p>The scaffold tree is a map rather than a design engine, and its value here is organizing a field whose chemical space is small and badly charted. Schuffenhauer&#39;s construction reduces each molecule to its Murcko ring framework, then prunes one ring at a time by prioritization rules until a single root ring remains.</p>
+<p>Two things fit corrosion well. The rules favour retaining heteroatom-rich rings, which is where the adsorption chemistry lives, so the hierarchy is mechanistically sensible rather than arbitrary. And the space really is organized around a modest set of roots: imidazole and benzimidazole, 1,2,4- and 1,2,3-triazole, benzotriazole, thiadiazole and thiazole, tetrazole, pyridine and pyridinium, quinoline, pyrimidine and the purines, plus Schiff-base aryl systems. A tree over the database should resolve into something legible, and every node is a chemical object a reader can name, which makes a far better figure than a t-SNE projection.</p>
+<p>The first uses are coverage and gap analysis. Annotate each node with record count and median logit IE, and it becomes visible which roots are heavily worked, which rest on two papers, and which activity-enriched branches have unexplored siblings. A sparse node adjacent to a dense active one is a scaffold-hopping suggestion that points at a new core rather than a new substituent. The aggregation is also statistically useful: scaffold-level medians pool many measurements across conditions, so cores can be ranked where individual compounds cannot.</p>
+<p>The most interesting use is brachiation, descending a branch toward simpler parent scaffolds and asking whether activity survives. In medicinal chemistry that finds tractable starting points. In corrosion it maps onto the real objective, which is cost per kilogram and ease of synthesis. A pharma programme will pay for three fused rings; a pickling-acid or oilfield formulation will not. The answer is often yes, because surface adsorption is tolerant where a binding pocket is not. This framing does not appear to have been published for corrosion.</p>
+<p>The serious limitation is that scaffold trees are built on ring systems and discard acyclic parts, where much of the corrosion SAR lives. Alkyl tail length on a pyridinium or imidazolium surfactant is usually the dominant variable, and a Murcko tree collapses C8, C12 and C16 homologs into one node. The azomethine linker of a Schiff base, often the key donor, is acyclic; so are thiourea, thioamide and amide linkers, the thiol side chain of a mercaptotriazole, and pendant donor arms that enable bidentate chelation. Worse, an important part of the inhibitor universe has no ring at all (thioureas, amino acids, fatty amines, alkanolamines, imidazoline tails) and piles up at a null root.</p>
+<p>Two mitigations. Use a scaffold network in the Varin-Bajorath sense, which retains all pruning pathways instead of one prioritized path and is more honest for hopping analysis, at the cost of a messier figure. And define a corrosion-specific scaffold that retains the donor-bearing linker and a coarse tail-length bin, a modest modification of the pruning rules that would make the hierarchy much more faithful. ScaffoldGraph (Scott and Waller) builds both trees and networks from SMILES and has largely superseded Scaffold Hunter for this.</p>
+<h2 id="the-integrated-landscape">The integrated landscape</h2>
+<p>Building the graph once gives all four analyses plus the cross-layer questions, which are more interesting than any of them alone. The layers are strictly dependent: nothing above Layer 0 means anything without the noise floor, and Layer 4 feeds corrections back down into curation.</p>
+<figure><svg viewBox="0 0 760 520" role="img" aria-label="Every layer rests on the noise floor and cliffs feed back into curation" font-size="13" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="layers-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a94a3"/></marker></defs>
+<text x="24" y="34" font-size="15" font-weight="600" fill="#1c2430">Every layer rests on the noise floor; cliffs feed back into curation</text>
+<g fill="none" stroke="#8a94a3" stroke-width="1.25">
+<path d="M410 130V150" marker-end="url(#layers-arrow)"/>
+<path d="M410 210V230" marker-end="url(#layers-arrow)"/>
+<path d="M410 290V310" marker-end="url(#layers-arrow)"/>
+<path d="M410 370V390" marker-end="url(#layers-arrow)"/>
+</g>
+<path d="M410 450V486H120V100H200" fill="none" stroke="#0b5cad" stroke-width="1.25" stroke-dasharray="4 4" marker-end="url(#layers-arrow)"/>
+<rect x="200" y="70" width="420" height="60" rx="8" fill="#0b5cad" fill-opacity="0.12" stroke="#0b5cad" stroke-width="2"/>
+<text x="216" y="94" font-weight="600" fill="#1c2430">Layer 0: Normalization</text>
+<text x="216" y="110" font-size="11.5" fill="#4a5565">Structures, condition keys, logit IE, empirical noise floor</text>
+<rect x="200" y="150" width="420" height="60" rx="8" fill="none" stroke="#8a94a3" stroke-width="1.25"/>
+<text x="216" y="174" font-weight="600" fill="#1c2430">Layer 1: Scaffold network</text>
+<text x="216" y="190" font-size="11.5" fill="#4a5565">Coverage, gaps, scaffold medians, descent to cheaper cores</text>
+<rect x="200" y="230" width="420" height="60" rx="8" fill="none" stroke="#8a94a3" stroke-width="1.25"/>
+<text x="216" y="254" font-weight="600" fill="#1c2430">Layer 2: Matched series</text>
+<text x="216" y="270" font-size="11.5" fill="#4a5565">Rank-based substituent ordering within each core</text>
+<rect x="200" y="310" width="420" height="60" rx="8" fill="none" stroke="#8a94a3" stroke-width="1.25"/>
+<text x="216" y="334" font-weight="600" fill="#1c2430">Layer 3: Matched pairs</text>
+<text x="216" y="350" font-size="11.5" fill="#4a5565">Condition-stratified transformation magnitudes</text>
+<rect x="200" y="390" width="420" height="60" rx="8" fill="none" stroke="#8a94a3" stroke-width="1.25"/>
+<text x="216" y="414" font-weight="600" fill="#1c2430">Layer 4: Cliff annotations</text>
+<text x="216" y="430" font-size="11.5" fill="#4a5565">Genuine cliffs and condition artifacts, separated</text>
+<g font-size="11.5" fill="#4a5565">
+<text x="630" y="104">noise floor</text>
+<text x="630" y="184">coverage map</text>
+<text x="630" y="264">substituent ranks</text>
+<text x="630" y="344">rule magnitudes</text>
+<text x="630" y="424">QC + stress test</text>
+<text x="148" y="478">artifact triage and corrections</text>
+</g>
+</svg><figcaption>Every layer rests on the noise floor and cliffs feed back into curation.</figcaption></figure>
+<p>Each layer hands its own product upward, and the cliff layer returns a triage queue to the curation layer.</p>
+<p>Three cross-layer products justify the whole structure.</p>
+<p>The design loop uses all of it: choose a core from the scaffold map on the joint criteria of activity, synthetic simplicity and under-exploration; decorate it with substituent rankings transferred from structurally analogous cores; check each proposal against the cliff annotations so you are not walking off a known edge; rank what survives.</p>
+<p>The transferability analysis is the most interesting scientific output. Rank-correlate the same series measured under different metals and media to build a mechanism-similarity matrix over condition sets, then cluster conditions into regimes. If substituent effects transfer within acid media but invert between acid and chloride, that is a structural, data-driven statement about adsorption mode which currently exists only as scattered qualitative speculation. Every transformation rule afterwards carries a regime label rather than a false universality.</p>
+<p>QSAR integration follows from the same graph: principled scaffold-split and cliff-stratified test sets, transformation-based features, and an explicit map of where the applicability domain ends.</p>
+<h2 id="derived-schema-additions">Derived schema additions</h2>
+<p>The schema implication is modest and worth doing early. Materialize four derived tables, each keyed to the condition record rather than to the compound alone.</p>
+<div class="wide"><table><thead><tr><th>Table</th><th>Key</th><th>Payload</th></tr></thead><tbody><tr><td>scaffold_nodes</td><td>scaffold SMILES + hierarchy level</td><td>parent node, record count, median logit IE per condition class</td></tr><tr><td>series</td><td>core SMILES + attachment point + condition key</td><td>R-group list, observed ordering, tie flags</td></tr><tr><td>pairs</td><td>compound A, compound B, transformation SMIRKS, condition key</td><td>delta logit IE, environment radius, confidence tier</td></tr><tr><td>cliffs</td><td>pair id</td><td>delta in noise-floor units, triage status (artifact / genuine), assigned cliff class</td></tr></tbody></table></div>
+<p>Two supporting additions. A replicates view pairing records of the same standardized structure under matching condition keys, which is what the noise floor is estimated from. And a controlled vocabulary table for conditions, so that condition keys are comparable rather than free text.</p>
+<p>This is a small addition to what already exists in corrosion-chem-v2, and it is what turns the four analyses from one-off scripts into something re-runnable as the database grows.</p>
+<h2 id="descriptors-and-representation">Descriptors and representation</h2>
+<p>The field&#39;s reflexive move is a handful of gas-phase DFT descriptors computed on the neutral molecule in a single conformer, often semi-empirically. The descriptors are not the problem; the species is. In 1 M HCl many of these inhibitors are protonated, adsorb as cations onto a pre-adsorbed chloride layer, and are conformationally flexible, so a gas-phase neutral single-conformer calculation describes a molecule that is not present.</p>
+<p>The cheap, high-value upgrade is to compute the same quantities for the dominant species at the test pH, with implicit solvation, Boltzmann-averaged over a conformer ensemble. This is straightforward in the existing ORCA setup.</p>
+<div class="wide"><table><thead><tr><th>Descriptor class</th><th>What it captures</th><th>Status in the field</th></tr></thead><tbody><tr><td>Global reactivity (HOMO, LUMO, gap, hardness, electrophilicity, dipole)</td><td>Electron-donating capacity of the whole molecule</td><td>Ubiquitous, but usually on the wrong species</td></tr><tr><td>Local reactivity (condensed Fukui, dual descriptor, NBO charges, MEP minima)</td><td>Which atom anchors to the surface</td><td>Underused; distinguishes O- from S-anchored analogs</td></tr><tr><td>Computed pKa and species distribution</td><td>Whether the adsorbing form is neutral or cationic</td><td>Almost absent; explains a whole cliff class</td></tr><tr><td>Steric coverage (projected area, planarity, tilt proxy)</td><td>Area blocked per adsorbed molecule</td><td>Badly underused despite direct Langmuir relevance</td></tr><tr><td>Amphiphilicity (logP, HLB-like index, estimated CMC)</td><td>Chain-length optimum for surfactant-type inhibitors</td><td>Occasionally invoked, rarely computed</td></tr><tr><td>Periodic DFT adsorption energy on Fe(110), Cu(111)</td><td>The physically correct quantity</td><td>Correct and far too expensive at scale</td></tr></tbody></table></div>
+<p>Periodic DFT is unaffordable for a few thousand compounds, but a few dozen calculations on anchor compounds would let you calibrate and validate the cheap proxies. That is a better use of compute than scattering single-point calculations across the whole set.</p>
+<h2 id="modelling-strategy">Modelling strategy</h2>
+<p>The single most valuable change is to stop treating condition heterogeneity as noise to be removed by subsetting, and instead model it.</p>
+<p>A hierarchical or mixed-effects formulation with source study as a random effect absorbs inter-laboratory offsets explicitly. That is what is needed when the same compound reads 88% in one paper and 94% in another.</p>
+<p>A multi-task framing, with metal, medium and technique as task and the structure representation shared, lets sparse condition sets borrow strength from dense ones instead of being dropped. A multi-task Gaussian process, or a descriptor model with condition embeddings, will very likely beat both the pooled model and the per-condition models that the literature oscillates between.</p>
+<p>Conformal prediction should replace the usual point estimate plus hand-waved applicability domain. With data this noisy, the calibrated interval is the useful output.</p>
+<p>At a few thousand points, graph neural networks are unlikely to earn their keep against well-chosen descriptors plus a GP. The honest comparison is worth publishing in itself, given how readily the field now reaches for deep models.</p>
+<p>The landscape graph supplies the validation design: scaffold-split and cliff-stratified test sets, transformation-based features, and an explicit map of where the applicability domain ends.</p>
+<h2 id="prospective-design-and-screening">Prospective design and screening</h2>
+<p>Enumeration beats generation here. The economics reward cheap, available, simply made molecules, so a virtual library built by reaction-based decoration of established cores, constrained to one or two steps from commercial building blocks, is more useful than a de novo generative model whose proposals are synthetically remote and whose scoring function is only as good as the underlying QSAR.</p>
+<p>If a generative layer is added later, keep the objective explicitly cost-aware: synthetic accessibility, retrosynthetic feasibility, and above all supplier price per gram. An inhibitor costing more than the steel it protects is not a candidate.</p>
+<p>The real leverage is active learning. The rate-limiting step is synthesis and testing, not computation, so proposing the next five compounds to make, chosen by expected improvement under a model that knows its own uncertainty, is a far stronger deliverable than a ranked list of ten thousand.</p>
+<p>One screen is worth running early because it is nearly free: a systematic repurposing search. The &quot;expired drugs as corrosion inhibitors&quot; literature is large, anecdotal and unsystematic, since somebody had a drug to hand, tested it, and published. A scaffold and similarity search of DrugBank, natural-product collections and agrochemical sets against the active cores would make this principled, and would likely surface candidates nobody tried because nobody was looking by structure. Availability and toxicology data already exist for those compounds, so the path to application is unusually short.</p>
+<h2 id="database-construction-tooling">Database construction tooling</h2>
+<p>Several unglamorous tools matter more at this stage than any model.</p>
+<div class="wide"><table><thead><tr><th>Tool</th><th>Purpose</th></tr></thead><tbody><tr><td>OPSIN</td><td>Convert the IUPAC names most corrosion papers report into structures, since few give SMILES</td></tr><tr><td>Structure standardization (RDKit MolStandardize, ChEMBL-style pipeline)</td><td>Salts, charges, normalization to one convention</td></tr><tr><td>Tautomer-insensitive hash alongside InChIKey</td><td>Collapse thione and thiol forms of the same mercaptotriazole into one record</td></tr><tr><td>Near-duplicate detection across papers</td><td>Find the cross-study replicates the noise floor is estimated from</td></tr><tr><td>Controlled vocabulary for conditions</td><td>Steel grade, medium, technique as enumerated values, not free text</td></tr><tr><td>LLM-assisted table and text extraction</td><td>Now good enough to be worth the effort, with provenance on every record</td></tr></tbody></table></div>
+<p>On extraction specifically, every record must carry its source and a sample must be human-verified against the original. That is the discipline the existing provenance audit already enforces, and it should not be relaxed as volume grows.</p>
+<h2 id="chemical-space-visualization">Chemical space visualization</h2>
+<p>Generative topographic mapping fits this better than t-SNE or UMAP. It is probabilistic, it supports activity-landscape rendering and applicability-domain estimation on the same map, and it gives a stable coordinate system into which new compounds can be projected, rather than a layout that changes on every refit.</p>
+<p>Since the whole programme is about landscapes, one map carrying scaffold identity, activity, condition regime and model uncertainty as overlays would do a great deal of expository work in a paper.</p>
+<h2 id="expected-yield-and-limitations">Expected yield and limitations</h2>
+<p>The filters compound multiplicatively. Compounds, then those with usable condition metadata, then those in series of three or more non-tied points, then pairs with adequate support: each step costs a great deal.</p>
+<p>Realistic expectations at this data scale: the scaffold map and condition-regime clustering should be solid; substituent rankings usable within the few well-populated core families; quantitative transformation rules thin; genuine cliffs numbering in the tens at best.</p>
+<p>The right framing for publication is therefore an atlas of the landscape plus a method demonstration, not a predictive design engine. Claiming the latter on this much data would not survive review.</p>
+<p>Reporting that attrition explicitly, as a table running from total compounds down to analyzable relations, is itself a finding about the state of the corrosion literature. It also makes the strongest possible case for standardized reporting of metal, medium, concentration, temperature, time and technique, which becomes a field-level recommendation falling out of the work rather than being asserted.</p>
+<p>Two things to deprioritize. Docking and structure-based scoring have no real analogue, since there is no pocket and surface adsorption is a periodic-DFT or MD problem. Classical pharmacophore modelling transfers poorly for the same reason, though a stripped-down chelation-geometry pharmacophore (a donor-atom pattern with distance constraints) would be worth testing against the geometric cliffs, since bidentate chelation to surface iron is one of the few genuinely geometry-dependent effects in the field.</p>
+<h2 id="suggested-order-of-work">Suggested order of work</h2>
+<p>Serving database construction now:</p>
+<ol><li><p>Name-to-structure conversion and structure standardization, with tautomer-insensitive hashing.</p></li><li><p>Controlled vocabulary for conditions; canonical condition keys on every record.</p></li><li><p>Near-duplicate detection, then the replicates view and the empirical noise floor.</p></li><li><p>Cliff-based triage of same-condition outliers as a data-quality queue, feeding corrections back into extraction.</p></li></ol>
+<p>Serving analysis once the tables are stable:</p>
+<ol><li><p>Scaffold network with record counts and median logit IE; assess how much of the collection strands at the acyclic root, which decides whether a modified scaffold definition is needed.</p></li><li><p>Series enumeration with the n greater than or equal to 3 and non-tied filters; report attrition at each step.</p></li><li><p>Bradley-Terry consensus substituent ranking, then cross-condition rank correlation and condition-regime clustering.</p></li><li><p>Matched-pair transformation rules where support allows, condition-stratified.</p></li><li><p>Descriptor recomputation on the correct species, then hierarchical and multi-task models with cliff-stratified validation.</p></li><li><p>Repurposing screen and cost-aware enumeration; active-learning loop for the next synthesis round.</p></li></ol>
+<p>Open question: whether the condition metadata in the current records is complete enough to support step 2 of the first list, or whether a targeted re-extraction pass is needed first.</p>
+</main>
+</div>
+<div id="db-version" style="margin:2.5em auto 1em;padding:.8em 1em;max-width:70em;border-top:1px solid rgba(128,128,128,.5);font:13px/1.5 system-ui,sans-serif;color:inherit;opacity:.75">Corrosion inhibitor database pages, version 2026.12.26 (written on 26 December 2026), built at git commit 6f537be8. Each page states the date of its own data. <a href="index.html" style="color:inherit">List of all pages</a>.</div>
+</body>
+</html>

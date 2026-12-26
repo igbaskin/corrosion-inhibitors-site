@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corrosion inhibitor database pages</title>
+<meta name="description" content="Pages of a database of organic corrosion inhibitors, read from the published papers: the inhibition efficiency, adsorption and activation data of single compounds on iron, steel and other metals. This is a pilot version of the site. It holds the pages that were made so far.">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f4f6f9; --surface: #ffffff; --ink: #191919; --ink2: #666666; --grid: #e7e7e7;
+  --border: rgba(11,11,11,0.10); --series: #257de0; --hover: #f3f7fc; --link: #1757ac;
+  --shadow: 0 1px 2px rgba(20,30,45,0.06), 0 4px 14px rgba(20,30,45,0.05);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c; --grid: #303030;
+    --border: rgba(255,255,255,0.10); --series: #338ced; --hover: #22262b; --link: #84b9f3;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); line-height: 1.5;
+  font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+.hero { background: linear-gradient(120deg, #17212d 0%, #2b4057 55%, #4a6883 100%); color: #f3f6fa; }
+.hero .in { max-width: 1180px; margin: 0 auto; padding: 44px 24px 40px; display: flex; gap: 32px;
+  align-items: center; justify-content: space-between; }
+.hero h1 { font-size: 2.3rem; line-height: 1.15; margin: 0 0 12px; font-weight: 650; letter-spacing: -0.01em; }
+.hero p { margin: 0; max-width: 62ch; color: #d5dfea; font-size: 1.04rem; }
+.hero .tiles { display: grid; grid-template-columns: repeat(4, 76px); gap: 8px; flex: none; }
+.hero .el { height: 62px; border-radius: 8px; background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16);
+  display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.hero .el b { font-size: 1.25rem; font-weight: 600; line-height: 1.1; }
+.hero .el b sub { font-size: 0.6em; }
+.hero .el span { font-size: 0.68rem; color: #c3d1df; }
+.hero .el.main { background: rgba(255,255,255,0.2); }
+main { max-width: 1180px; margin: 0 auto; padding: 8px 24px 40px; }
+h2 { font-size: 1.3rem; margin: 30px 0 10px; letter-spacing: -0.005em; }
+ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 14px; }
+/* one page: a card; the link covers the whole card */
+li { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 14px 18px 16px; box-shadow: var(--shadow); }
+li:hover { border-color: var(--series); background: var(--hover); }
+li a { font-weight: 600; font-size: 1.05rem; color: var(--link); text-decoration: none; }
+li a::after { content: ""; position: absolute; inset: 0; border-radius: 10px; }
+li a:focus-visible { outline: none; }
+li a:focus-visible::after { outline: 2px solid var(--series); outline-offset: 1px; }
+li p { margin: 4px 0 0; color: var(--ink2); font-size: 0.94rem; }
+footer { color: var(--ink2); font-size: 0.88rem; margin-top: 30px; }
+@media (max-width: 860px) {
+  .hero .tiles { display: none; }
+  .hero h1 { font-size: 1.8rem; }
+  .hero .in, main { padding-left: 16px; padding-right: 16px; }
+  ul { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+  <div>
+    <h1>Corrosion inhibitor database pages</h1>
+    <p>Pages of a database of organic corrosion inhibitors, read from the published papers: the inhibition efficiency, adsorption and activation data of single compounds on iron, steel and other metals. This is a pilot version of the site. It holds the pages that were made so far.</p>
+  </div>
+  <div class="tiles" aria-hidden="true">
+    <div class="el main"><b>IE</b><span>efficiency</span></div><div class="el"><b>ΔG</b><span>adsorption</span></div>
+    <div class="el"><b>E<sub>a</sub></b><span>activation</span></div><div class="el"><b>A+B</b><span>mixtures</span></div>
+    <div class="el"><b>Fe</b><span>iron, steel</span></div><div class="el"><b>Al</b><span>aluminium</span></div>
+    <div class="el"><b>Cu</b><span>copper</span></div><div class="el"><b>Zn</b><span>zinc</span></div>
+  </div>
+</div></header>
+<main>
+<h2>Manual</h2>
+<ul>
+<li><a href="manual.html">Manual of the corrosion inhibitor database</a><p>The manual of the database. It says what the database holds and what it leaves out, how the data are organised, what each table and column means, and how to read the values: inhibition efficiency, concentration, material and medium classes, the flags for values read from figures and for computed values. It describes each page of this site, gives example queries for the data package, describes the forms of the Access file, and states the limits of the data. The same manual is a PDF file for print (manual.pdf).</p></li>
+</ul>
+<h2>Compounds and mixtures</h2>
+<ul>
+<li><a href="inhibitors.html">Inhibitors of the Corrosion Inhibitor Database</a><p>An overview of the compounds that were tested as inhibitors. The page counts the compounds by the elements that they hold and by chemical family (benzimidazoles, triazoles, Schiff bases, quaternary ammonium salts and others). For a chosen group it draws how the compounds are spread over molecular weight, logP, the highest reported efficiency and the number of articles, and it lists the compounds with their drawings. Click a compound to see its properties and tests. To search by a part of the structure, use the structure browser.</p></li>
+<li><a href="structures.html">Corrosion Inhibitor Structures</a><p>A browser of the chemical structures of the database. Each compound is shown with its drawn structure, formula, molecular weight, the number of articles and efficiency values and the highest reported inhibition efficiency. Filter the compounds by name, metal, class of medium, efficiency, molecular weight, logP, elements and charge, or search for the compounds that hold a given fragment (substructure search with SMILES or SMARTS). Click a compound to see all its properties, its test conditions and its articles.</p></li>
+<li><a href="mixtures.html">Mixtures of the Corrosion Inhibitor Database</a><p>The measurements of an inhibitor together with a second substance: a halide salt, a metal ion, a surfactant or a second organic compound. The page explains the synergism parameter S and computes it from the data. It shows which additives were used and how often the mixture protects better than expected from its parts. For a chosen group it draws the measured efficiency against the expected one, and it lists the measurements. Click a measurement to see its substances, its conditions and its article.</p></li>
+</ul>
+<h2>Adsorption and activation</h2>
+<ul>
+<li><a href="adsorption.html">Adsorption Data of the Corrosion Inhibitor Database</a><p>The free energy, enthalpy and entropy of adsorption of the inhibitors on the metal, from the Langmuir isotherm. The page explains the quantities. It separates the values that the articles print from the values that the database computed from the efficiencies, and it shows which free energies can be compared between articles. For a chosen group it draws how the values are spread and the enthalpy against the entropy, and it lists the rows. Click a row to see its conditions, its article and the other values of the same compound.</p></li>
+<li><a href="activation.html">Activation Data of the Corrosion Inhibitor Database</a><p>The activation energy of the corrosion reaction with and without an inhibitor, and the enthalpy and entropy of activation, as the articles print them. The page explains the quantities and compares each inhibitor with the blank of the same article. For a chosen group it draws how the activation energy and its change against the blank are spread, the enthalpy against the entropy of activation, and a check of how well the printed values fit together. Click a row to see its conditions, its article and the other rows of the same article.</p></li>
+</ul>
+<h2>Maps of the chemical space</h2>
+<ul>
+<li><a href="map.html">Corrosion Inhibitor Map</a><p>An interactive map of the organic corrosion inhibitors of the database. It is made with Generative Topographic Mapping (GTM), so that similar compounds lie near each other. One map holds the compounds tested on all metals, a second map the compounds tested on iron and steel. Colour the cells by the test conditions (medium, material) or by the inhibition efficiency, point at a cell to read its summary, and click it to list its compounds with their drawn structures.</p></li>
+<li><a href="report.html">Corrosion Inhibitor Coverage Report</a><p>A report on the map of the inhibitors: under which conditions the compounds of each region of the chemical space were tested, and how well they worked. Nearly every region was tested on mild steel in hydrochloric acid; the other media and materials cover parts of the same space. With figures, tables of coverage and overlap, lists of the regions tested under one condition only (each number opens its cell of the map), and the method.</p></li>
+</ul>
+<h2>Scaffolds</h2>
+<ul>
+<li><a href="scaffolds.html">Iron Inhibitor Scaffolds</a><p>A scaffold tree of the compounds tested on iron and steel. Each node is a ring system, and the compounds that hold it are below it. Open the tree level by level and read for each scaffold the number of compounds and papers, the potency (as measured and adjusted for molecular weight), and the adsorption and activation parameters, for all media, for 1 M HCl or for H2SO4. Each scaffold lists its compounds.</p></li>
+</ul>
+<h2>Trends and statements</h2>
+<ul>
+<li><a href="trends.html">Corrosion Inhibitor Trends and Statements</a><p>Trends in the measured data and statements of the authors. The page draws the inhibition efficiency against the inhibitor concentration and against the temperature, one chart for each series of one compound in one article, and labels each series (rises, falls, nearly constant, peak). It also holds the statements that the authors of the articles make about their own results: trends, correlations, mechanisms and classifications, each with a support score. For each question, for example how the efficiency changes with temperature, the page counts how many articles report each direction. Filter the series and the statements by metal and class of medium, and search them.</p></li>
+<li><a href="statements.html">Statements of the Authors in the Corrosion Inhibitor Database</a><p>An overview of what the authors of the articles state about their results. The page counts the statements by kind (trend, correlation, mechanism, classification), by their subject, by the property that they concern and by direction. It shows how many statements are linked to measured values and agree with them. For a chosen group it draws a table of the subject against the direction and lists the statements. Click a statement to see its details, its support and the other statements of the same article.</p></li>
+<li><a href="descriptors.html">Quantum-Chemical Descriptors of the Corrosion Inhibitor Database</a><p>Computed properties of the inhibitor molecules: the orbital energies, the energy gap, the dipole moment and others. The page shows what the authors state about each descriptor. It shows the same descriptors computed by one method for every compound of the database: how the values are spread and how they relate to the measured potency. It compares the statements with the order of the compounds inside each article. Click a compound to see its descriptors for the neutral molecule and for its forms in acid.</p></li>
+<li><a href="calculations.html">Calculated data of corrosion inhibitors</a><p>The calculated data that the articles print: quantum-chemical descriptors, adsorption energies and results of molecular simulations. The page shows how the values of one quantity are spread and which methods were used, lists the values of each compound with their methods and articles, and holds the equations that the authors fitted between efficiency and descriptors.</p></li>
+</ul>
+<h2>Metals, alloys, media, techniques and test conditions</h2>
+<ul>
+<li><a href="metals.html">Metals</a><p>The metals on which the inhibitors were tested: iron and steel, aluminium, copper, zinc, brass and magnesium. The page shows how much data each metal has and compares the same inhibitor on two metals. For one metal or for all, it shows how the efficiency values are spread over the efficiency, the temperature, the immersion time and the year, and in which media, on which materials and by which techniques they were measured.</p></li>
+<li><a href="alloys.html">Iron Alloy Compositions</a><p>The irons and steels on which the inhibitors were tested, with the composition that each article prints. The page compares the material classes (low-carbon, medium-carbon and high-carbon steel, low-alloy steel, stainless steel, pure iron, cast iron) and the named standard grades. For a chosen class or grade it draws the distribution of the carbon content, the content of each element, and one element against another, and it lists the alloys. Click an alloy to see its composition as printed, its source and how often it was used.</p></li>
+<li><a href="media.html">Test Media</a><p>The corrosive solutions in which the inhibitors were tested. The page compares the classes of media (hydrochloric, sulfuric and other acids, chloride solutions, brines with carbon dioxide or hydrogen sulfide, natural waters, alkaline solutions) and the additions to the plain solution. For a chosen class it draws how the efficiency values are spread over the pH of the medium, the temperature of the test and the efficiency itself, and it counts the values by metal, measuring technique and material class. Click a medium to see its note, its pH and how often it was used.</p></li>
+<li><a href="techniques.html">Measuring Techniques</a><p>The techniques by which the inhibition efficiencies were measured: weight loss, potentiodynamic polarization, impedance spectroscopy and eleven others. The page shows how much each technique was used and what it measures. It compares the results of two techniques for the same compound under the same conditions. For one technique or for all it draws how the efficiency values are spread over the efficiency, the temperature, the immersion time and the year of the article, and it counts the values by metal, class of medium and material class.</p></li>
+<li><a href="concentrations.html">Inhibitor concentrations</a><p>The concentrations of the inhibitor at which the efficiencies were measured. The page shows the units that the articles use, how the concentrations are spread, and how the efficiency changes with the concentration. It counts the concentration series: how many concentrations an article measures for one compound, over which range, how much efficiency is gained, and at which concentration 90 % is reached. Filters choose the scale (mol/L, ppm, percent), the metal, the class of medium and the technique.</p></li>
+<li><a href="temperatures.html">Test temperatures</a><p>The temperatures at which the efficiencies were measured. The page shows how the temperatures are spread and how the efficiency changes with the temperature. It counts the temperature series: how many temperatures an article measures for one compound, over which range, and how much the efficiency falls or rises from the lowest to the highest temperature. Filters choose the metal, the class of medium and the technique.</p></li>
+<li><a href="times.html">Immersion times</a><p>The immersion times: for how long the metal was in the test solution when the efficiencies were measured. The page shows how the times are spread and how the efficiency changes with the time. It counts the time series: how many times an article measures for one compound, over which range, and how much the efficiency rises or falls from the shortest to the longest time. Filters choose the metal, the class of medium and the technique.</p></li>
+<li><a href="efficiencies.html">Inhibition efficiencies</a><p>The inhibition efficiencies that the database holds. The page shows how the values are spread, the highest efficiency of each compound, the efficiency by the year of the article, and how exactly the values are printed. Three tables give the median efficiency by metal, by class of medium and by technique. Filters choose the metal, the class of medium and the technique.</p></li>
+</ul>
+<h2>Literature</h2>
+<ul>
+<li><a href="articles.html">Articles of the Corrosion Inhibitor Database</a><p>The published articles from which the data were taken. The page shows what kinds of data the articles give (efficiency values, adsorption data, activation data, mixtures, statements of the authors) and in which journals and years they appeared. Filter the articles by kind of data, metal, class of medium, measuring technique, journal and year, or search for an author or a title. Click an article to see its citation with a link to the DOI, what the database holds from it, and its inhibitors with links to the structure browser.</p></li>
+<li><a href="ledger.html">Inhibitor Ledger</a><p>A list of journal articles on organic corrosion inhibitors for iron and steel, copper alloys and aluminium, published from 1990 to 2026 and found with Crossref. Each article has a category: already in the database, not yet reviewed, reviewed and excluded (with the reason), natural product, polymer, or cited by a stored paper (cross-ref). Filter by metal. Search by author, title, journal or class of compound and filter by category; each DOI opens the article.</p></li>
+</ul>
+<h2>Methods</h2>
+<ul>
+<li><a href="methods.html">Chemoinformatics Methods for Corrosion Inhibitor Design</a><p>A planning note on the chemoinformatics methods that suit corrosion inhibitor data. Matched molecular pairs, matched series, activity cliffs and scaffold trees are treated as four views of one structure-activity landscape, in which every relation also carries the test conditions. The note covers the normalisation and the noise level of the data, descriptors, models, the design of new compounds, tools for building the database, the expected results and limits, and an order of work.</p></li>
+</ul>
+<footer>24 pages. Each page holds its own data; the largest needs a few seconds to open.</footer>
+</main>
+<div id="db-version" style="margin:2.5em auto 1em;padding:.8em 1em;max-width:70em;border-top:1px solid rgba(128,128,128,.5);font:13px/1.5 system-ui,sans-serif;color:inherit;opacity:.75">Corrosion inhibitor database pages, version 2026.12.26 (written on 26 December 2026), built at git commit 6f537be8. Each page states the date of its own data.</div>
+</body>
+</html>

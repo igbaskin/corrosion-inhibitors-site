@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metals</title>
+<meta name="description" content="The metals on which the inhibitors were tested: iron and steel, aluminium, copper, zinc, brass and magnesium. The page shows how much data each metal has and compares the same inhibitor on two metals. For one metal or for all, it shows how the efficiency values are spread over the efficiency, the temperature, the immersion time and the year, and in which media, on which materials and by which techniques they were measured.">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f4f6f9; --surface: #ffffff; --ink: #191919; --ink2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+  --border: rgba(11,11,11,0.10); --series: #257de0; --series-soft: #cce3fd; --track: #eceff3; --wash: #f1f5fa;
+  --tile: #e9eff6; --tile-ink: #1f3247; --hover: #f3f7fc; --link: #1757ac; --sel: #e4effc;
+  --shadow: 0 1px 2px rgba(20,30,45,0.06), 0 4px 14px rgba(20,30,45,0.05);
+  --h1: #cce3fd; --h2: #94c4f8; --h3: #5a9eeb; --h4: #257de0; --h5: #0e3d7e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c; --grid: #303030; --axis: #474747;
+    --border: rgba(255,255,255,0.10); --series: #338ced; --series-soft: #1b3f6b; --track: #2a2a2a; --wash: #202326;
+    --tile: #26303b; --tile-ink: #dbe6f2; --hover: #22262b; --link: #84b9f3; --sel: #1d3046;
+    --shadow: none;
+    --h1: #16304f; --h2: #1f4f86; --h3: #2b6fc0; --h4: #4f9cf0; --h5: #b5d6fb;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); line-height: 1.5;
+  font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+a { color: var(--link); }
+.hero { background: linear-gradient(120deg, #17212d 0%, #2b4057 55%, #4a6883 100%); color: #f3f6fa; }
+.hero .in { max-width: 1180px; margin: 0 auto; padding: 44px 24px 40px; display: flex; gap: 32px;
+  align-items: center; justify-content: space-between; }
+.hero h1 { font-size: 2.3rem; line-height: 1.15; margin: 0 0 12px; font-weight: 650; letter-spacing: -0.01em; }
+.hero p { margin: 0; max-width: 62ch; color: #d5dfea; font-size: 1.04rem; }
+.hero .tiles { display: grid; grid-template-columns: repeat(4, 62px); gap: 8px; flex: none; }
+.hero .el { height: 62px; border-radius: 8px; background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16);
+  display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.hero .el b { font-size: 1.25rem; font-weight: 600; line-height: 1.1; }
+.hero .el span { font-size: 0.68rem; color: #c3d1df; }
+.hero .el.main { background: rgba(255,255,255,0.2); }
+main { max-width: 1180px; margin: 0 auto; padding: 24px 24px 56px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: -46px 0 26px; }
+.kpi { background: var(--surface); border-radius: 10px; padding: 14px 16px; box-shadow: var(--shadow);
+  border: 1px solid var(--border); }
+.kpi .v { font-size: 1.75rem; font-weight: 650; line-height: 1.2; }
+.kpi .l { color: var(--ink2); font-size: 0.9rem; }
+h2 { font-size: 1.3rem; margin: 34px 0 4px; letter-spacing: -0.005em; }
+.sub { color: var(--ink2); margin: 0 0 14px; max-width: 86ch; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px;
+  box-shadow: var(--shadow); margin: 0 0 16px; }
+.card h3 { font-size: 1.02rem; margin: 0 0 2px; }
+.card .sub { font-size: 0.92rem; margin-bottom: 10px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.two > .card { margin: 0; min-width: 0; }
+button, select, input { font: inherit; color: inherit; }
+/* the classes */
+.classes { display: grid; gap: 0; }
+.crow { display: grid; grid-template-columns: 160px minmax(110px, 0.8fr) minmax(110px, 0.8fr) minmax(260px, 2fr); gap: 16px;
+  align-items: center; padding: 9px 8px; border: 0; border-top: 1px solid var(--grid); background: none; text-align: left;
+  cursor: pointer; width: 100%; border-radius: 0; }
+.crow:hover { background: var(--hover); }
+.crow.on { background: var(--sel); }
+.crow.head { cursor: default; border-top: 0; color: var(--ink2); font-size: 0.82rem; padding-bottom: 4px; }
+.crow.head:hover { background: none; }
+.crow .nm { font-weight: 600; }
+.crow .rule { color: var(--ink2); font-size: 0.88rem; }
+.bar { display: flex; align-items: center; gap: 8px; }
+.bar .t { flex: 1; height: 12px; background: var(--track); border-radius: 0 4px 4px 0; min-width: 20px; }
+.bar .f { height: 12px; background: var(--series); border-radius: 0 4px 4px 0; min-width: 2px; }
+.bar .n { width: 58px; text-align: right; font-variant-numeric: tabular-nums; font-size: 0.92rem; }
+/* tables */
+.scroll { overflow: auto; max-height: 430px; border: 1px solid var(--grid); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { position: sticky; top: 0; background: var(--wash); font-weight: 600; font-size: 0.84rem; color: var(--ink2);
+  white-space: nowrap; z-index: 1; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tbody tr.pick { cursor: pointer; }
+#media td:nth-child(1) { min-width: 190px; }
+#media td:nth-child(2) { white-space: nowrap; }
+tbody tr.pick:hover { background: var(--hover); }
+.lnk { background: none; border: 0; padding: 0; color: var(--link); cursor: pointer; text-align: left; font-weight: 600; }
+.lnk:hover { text-decoration: underline; }
+/* the filter row */
+.filters { position: sticky; top: 0; z-index: 5; background: var(--page); padding: 10px 0; margin: 26px 0 12px;
+  display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; border-bottom: 1px solid var(--grid); }
+.filters label { color: var(--ink2); font-size: 0.9rem; display: flex; align-items: center; gap: 6px; }
+.filters select, .filters input[type=search] { background: var(--surface); border: 1px solid var(--axis); border-radius: 6px;
+  padding: 6px 8px; max-width: 260px; }
+.filters input[type=search] { width: 230px; }
+.filters .count { margin-left: auto; font-size: 0.92rem; }
+.btn { background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+.btn:hover { background: var(--hover); }
+/* charts */
+svg text { fill: var(--ink2); font-size: 11px; font-family: inherit; }
+svg .gl { stroke: var(--grid); stroke-width: 1; }
+svg .ax { stroke: var(--axis); stroke-width: 1; }
+svg .ref { stroke: var(--ink2); stroke-width: 1.5; stroke-dasharray: 6 4; }
+svg .col { fill: var(--series); }
+svg .col:hover, svg .col.hi { fill: #1757ac; }
+svg .pt { fill: var(--series); stroke: var(--surface); stroke-width: 2; fill-opacity: 0.8; }
+svg .pt.hi { fill-opacity: 1; stroke: var(--ink); }
+svg .refname { fill: var(--ink); font-size: 11.5px; }
+.chart svg { width: 100%; height: auto; display: block; }
+.empty { color: var(--ink2); padding: 22px 4px; }
+details.tv { margin-top: 8px; font-size: 0.9rem; }
+details.tv summary { cursor: pointer; color: var(--ink2); }
+details.tv table { margin-top: 6px; width: auto; }
+/* the elements */
+.erow { display: grid; grid-template-columns: 34px 96px 150px 1fr 150px; gap: 12px; align-items: center; padding: 5px 0;
+  border-top: 1px solid var(--grid); }
+.erow.head { border-top: 0; color: var(--ink2); font-size: 0.82rem; align-items: end; padding-bottom: 3px; }
+.tile { width: 34px; height: 34px; border-radius: 6px; background: var(--tile); color: var(--tile-ink); display: flex;
+  align-items: center; justify-content: center; font-weight: 650; font-size: 0.95rem; }
+.strip { position: relative; height: 26px; }
+.strip .g { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--grid); }
+.strip .rng { position: absolute; top: 12px; height: 2px; background: var(--axis); }
+.strip .iqr { position: absolute; top: 8px; height: 10px; background: var(--series-soft); border-radius: 3px; }
+.strip .med { position: absolute; top: 6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
+  background: var(--series); border: 2px solid var(--surface); }
+.axisrow { position: relative; height: 16px; font-size: 11px; color: var(--ink2); }
+.axisrow span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.etxt { font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.etxt small { color: var(--ink2); }
+.pick2 { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 0 0 8px; font-size: 0.9rem; color: var(--ink2); }
+.pick2 select { background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 4px 6px; }
+/* composition pills */
+.pills { display: flex; flex-wrap: wrap; gap: 4px; }
+.pill { background: var(--tile); color: var(--tile-ink); border-radius: 5px; padding: 1px 6px; font-size: 0.82rem;
+  white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pill b { font-weight: 650; margin-right: 3px; }
+.pill.base { background: none; border: 1px solid var(--grid); color: var(--ink2); }
+.none { color: var(--ink2); font-style: italic; }
+.more { text-align: center; margin: 12px 0 0; }
+/* tooltip and dialog */
+#tip { position: fixed; pointer-events: none; z-index: 20; background: var(--ink); color: var(--surface); border-radius: 6px;
+  padding: 7px 10px; font-size: 0.84rem; max-width: 300px; box-shadow: 0 4px 16px rgba(0,0,0,0.25); display: none; }
+#tip b { display: block; font-size: 0.95rem; }
+dialog { border: 0; border-radius: 12px; padding: 0; width: min(820px, 94vw); max-height: 90vh; background: var(--surface);
+  color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,0.35); }
+dialog::backdrop { background: rgba(20,28,38,0.55); }
+.dhead { display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--grid); position: sticky; top: 0; background: var(--surface); }
+.dhead h2 { margin: 0; font-size: 1.25rem; }
+.dhead p { margin: 2px 0 0; color: var(--ink2); font-size: 0.92rem; }
+.dbody { padding: 14px 20px 20px; }
+.dgrid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px; }
+.dbody h3 { font-size: 0.95rem; margin: 14px 0 6px; }
+.dbody h3:first-child { margin-top: 0; }
+.kv { display: grid; grid-template-columns: 150px 1fr; gap: 4px 12px; font-size: 0.92rem; margin: 0; }
+.kv dt { color: var(--ink2); }
+.kv dd { margin: 0; }
+.mrow { display: grid; grid-template-columns: 130px 1fr 54px; gap: 8px; align-items: center; font-size: 0.9rem; padding: 2px 0; }
+.mrow .t { height: 8px; background: var(--track); border-radius: 4px; }
+.mrow .f { height: 8px; background: var(--series); border-radius: 4px; min-width: 2px; }
+.mrow .n { text-align: right; font-variant-numeric: tabular-nums; }
+.about { color: var(--ink2); font-size: 0.92rem; }
+.about li { margin-bottom: 5px; }
+@media (max-width: 860px) {
+  .hero .tiles { display: none; }
+  .hero h1 { font-size: 1.8rem; }
+  .two, .dgrid { grid-template-columns: 1fr; }
+  .crow { grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+  .crow .nm, .crow .rule { grid-column: 1 / -1; }
+  .crow.head { display: none; }
+  .erow { grid-template-columns: 34px 1fr; }
+  .erow > :nth-child(3), .erow > :nth-child(4), .erow > :nth-child(5) { grid-column: 1 / -1; }
+  .erow.head { display: none; }
+  .filters { position: static; }
+  .filters .count { margin-left: 0; flex-basis: 100%; }
+}
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+.three > .card { margin: 0; min-width: 0; }
+.blist .mrow { grid-template-columns: minmax(90px, 1.1fr) 1.4fr 62px; }
+.yes { display: inline-block; background: var(--tile); color: var(--tile-ink); border-radius: 5px; padding: 0 6px; font-size: 0.82rem; }
+.hero .el b sub { font-size: 0.6em; }
+.hero .tiles { grid-template-columns: repeat(4, 76px); }
+.filters input[type=search] { width: 200px; }
+@media (max-width: 860px) { .three { grid-template-columns: 1fr; } }
+.crow { grid-template-columns: 210px minmax(110px, 0.7fr) minmax(110px, 0.7fr) minmax(280px, 2.2fr); }
+.crow .nm small { display: block; font-weight: 400; color: var(--ink2); font-size: 0.82rem; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 18px; margin: 0; }
+.facts div { border-left: 3px solid var(--series-soft); padding-left: 10px; }
+.facts dt { color: var(--ink2); font-size: 0.86rem; }
+#heat-facts { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); }
+#heat-facts dd { font-size: 1.05rem; }
+.tag { display: inline-block; background: var(--tile); color: var(--tile-ink); border-radius: 5px; padding: 0 6px; font-size: 0.78rem; font-weight: 400; }
+.facts dd { margin: 0; font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+tbody tr.on { background: var(--sel); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.84rem; color: var(--ink2); margin-top: 6px; align-items: center; }
+.legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 5px; vertical-align: -2px; border: 1px solid var(--border); }
+svg .cell:hover { stroke: var(--ink); stroke-width: 1.5; }
+#pairs td:nth-child(1) { min-width: 150px; }
+#pairs th, #pairs td { padding: 7px 8px; }
+@media (max-width: 860px) { .crow { grid-template-columns: 1fr 1fr; } .two[style] { grid-template-columns: 1fr !important; } }
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+  <div>
+    <h1>Metals</h1>
+    <p>The metals on which the corrosion inhibitors of the database were tested (state of the database: 25 December 2026).
+    See how much data each metal has, compare the same inhibitor on two metals, and look at the conditions of the
+    tests.</p>
+  </div>
+  <div class="tiles" aria-hidden="true">
+    <div class="el main"><b>Fe</b><span>iron, steel</span></div><div class="el"><b>Al</b><span>aluminium</span></div>
+    <div class="el"><b>Cu</b><span>copper</span></div><div class="el"><b>Zn</b><span>zinc</span></div>
+    <div class="el"><b>Mg</b><span>magnesium</span></div><div class="el"><b>CuZn</b><span>brass</span></div>
+    <div class="el"><b>C</b><span>in steel</span></div><div class="el"><b>Cr</b><span>stainless</span></div>
+  </div>
+</div></header>
+<main>
+<div class="kpis" id="kpis"></div>
+
+<h2>Metals</h2>
+<p class="sub">Each efficiency value of the database was measured on an alloy, and each alloy belongs to one metal.
+Brass, an alloy of copper and zinc, has a row of its own. Click a metal to see its values below.</p>
+<div class="card"><div class="classes" id="classes"></div></div>
+
+<h2>Does an inhibitor work equally well on two metals?</h2>
+<p class="sub">Some articles test the same compound on two metals under the same conditions. A condition is one
+compound in one article, in one medium, at one temperature and one concentration, measured by one technique. The
+table compares the efficiencies on two metals over all conditions that both metals share. "Median difference" is the
+efficiency on the first metal minus that on the second, in percentage points. "Typical difference" is the size of
+the difference that half of the conditions stay below. The last two columns give the share of the conditions whose
+two efficiencies differ by at most 5 and 10 points. The table lists every pair of metals that share at least one
+condition. Few articles test one compound on two metals, so each pair rests on one to three articles: read the
+numbers as examples, not as general facts about the metals. Choose any two metals in the two menus at the right, or click a row of the table, to see the two metals
+against each other.</p>
+<div class="two" style="grid-template-columns: 1.2fr 1fr">
+  <div class="card"><div class="scroll" style="max-height:640px"><table id="pairs"></table></div></div>
+  <div class="card chart">
+    <div class="pick2"><label>Across <select id="pa"></select></label><label>Up <select id="pb"></select></label></div>
+    <h3 id="heat-title"></h3>
+    <p class="sub" id="heat-sub"></p>
+    <dl class="facts" id="heat-facts" style="margin-bottom:10px"></dl>
+    <div id="heat"></div>
+    <div class="legend" id="heat-legend"></div>
+  </div>
+</div>
+
+<div class="filters" id="filters">
+  <label>Metal <select id="f-tech"></select></label>
+  <button class="btn" id="f-reset">Show all metals</button>
+  <span class="count" id="count" role="status"></span>
+</div>
+
+<div class="card"><h3>Key numbers of the choice</h3><dl class="facts" id="facts"></dl></div>
+
+<div class="two">
+  <div class="card chart">
+    <h3>Inhibition efficiency</h3>
+    <p class="sub">Number of efficiency values in steps of 10 percentage points. A value below 0 means that the
+    compound made the corrosion faster.</p>
+    <div id="h-e"></div>
+    <details class="tv"><summary>Show the numbers</summary><table id="t-e"></table></details>
+  </div>
+  <div class="card chart">
+    <h3>Temperature of the test</h3>
+    <p class="sub">Number of efficiency values in steps of 10 kelvin. For orientation: 298 K is 25 °C, 333 K is
+    60 °C.</p>
+    <div id="h-t"></div><p class="sub" id="n-t" style="margin:4px 0 0"></p>
+    <details class="tv"><summary>Show the numbers</summary><table id="t-t"></table></details>
+  </div>
+</div>
+<div class="two" style="margin-top:16px">
+  <div class="card chart">
+    <h3>Immersion time</h3>
+    <p class="sub">Number of efficiency values by the time that the metal spent in the solution, in hours. For an
+    electrochemical technique this is the waiting time before the measurement, where the article gives it.</p>
+    <div id="h-h"></div><p class="sub" id="n-h" style="margin:4px 0 0"></p>
+    <details class="tv"><summary>Show the numbers</summary><table id="t-h"></table></details>
+  </div>
+  <div class="card chart">
+    <h3>Year of the article</h3>
+    <p class="sub">Number of efficiency values by the year in which their article was published. The first bar
+    holds all years before 1990.</p>
+    <div id="h-y"></div>
+    <details class="tv"><summary>Show the numbers</summary><table id="t-y"></table></details>
+  </div>
+</div>
+
+<div class="three">
+    <div class="card"><h3>Classes of media</h3><p class="sub">Efficiency values by the class of the test solution.</p><div class="blist" id="b-med"></div></div>
+  <div class="card"><h3>Material classes</h3><p class="sub">Efficiency values by the class of the test alloy.</p><div class="blist" id="b-mat"></div></div>
+  <div class="card"><h3>Techniques</h3><p class="sub">Efficiency values by the measuring technique.</p><div class="blist" id="b-tech"></div></div>
+</div>
+
+<h2>About the data</h2>
+<ul class="about" id="about"></ul>
+</main>
+
+<div id="tip" role="tooltip"></div>
+
+<script id="data" type="application/json">{"date":"25 December 2026","manual":"manual.html","alloyspage":"alloys.html","tlow":270,"edges":[0.5,1,3,6,12,24,72],"yfirst":1990,"articles2":5,"compounds2":109,"compounds":3378,"conditions":60953,"few":30,"rows":[{"id":0,"name":"All metals","n":67886,"art":1862,"inh":3378,"plot":9938,"notemp":5270,"notime":20438,"noyear":60,"tech":[["Weight loss",30969],["Potentiodynamic polarization",17382],["Impedance spectroscopy",13438],["Linear polarization resistance",2853],["Hydrogen evolution",797],["Atomic absorption",754],["Frequency modulation",681],["Galvanostatic polarization",485],["Image processing",334],["Potentiostatic polarization",135],["Acidimetry",20],["Electrochemical noise",18],["Cyclic voltammetry",15],["Thermometric",5]],"medcls":[["HCl",47551],["H2SO4",12903],["CO2/H2S brine",1928],["chloride solution",1531],["H3PO4",788],["organic acid",718],["HNO3",558],["other",425],["HClO4",419],["natural water",387],["alkaline",327],["sulfate solution",195],["humidity",90],["sulfamic acid",63],["carbonate",3]],"mat":[["low-carbon steel",51809],["medium-carbon steel",5621],["pure iron",2380],["stainless steel",1763],["copper",1745],["steel, unspecified",1249],["Al 1xxx",914],["low-alloy steel",532],["Al 2xxx",357],["Al, unspecified",325],["high-carbon steel",303],["zinc",207],["Al 7xxx",193],["cast iron",173],["Al 6xxx",144],["Al 5xxx",113],["brass",46],["Mg alloy",12]],"t":[6,69,21927,22596,6867,4959,4741,603,408,218,198,24],"e":[490,1334,1619,2146,2825,3798,5023,7064,10010,15079,18496],"h":[9697,7512,8972,9352,2282,5936,1801,1896],"y":[73,296,212,228,251,283,455,531,455,1017,1035,1607,1126,2696,1279,1369,2134,1631,2969,2673,3382,2790,2473,3582,2460,3092,3567,2845,2894,2655,2470,4672,3217,2297,1704,705,451,250],"med":79.5,"ads":8921,"arr":4798,"mix":4536,"alloys":1037,"comp":838,"claims":36344,"cart":1933},{"id":1,"name":"Fe","n":63830,"art":1789,"inh":3221,"plot":8647,"notemp":5085,"notime":19581,"noyear":60,"tech":[["Weight loss",28695],["Potentiodynamic polarization",16654],["Impedance spectroscopy",13019],["Linear polarization resistance",2769],["Hydrogen evolution",782],["Atomic absorption",707],["Frequency modulation",541],["Galvanostatic polarization",485],["Potentiostatic polarization",120],["Acidimetry",20],["Electrochemical noise",18],["Cyclic voltammetry",15],["Thermometric",5]],"medcls":[["HCl",46084],["H2SO4",11541],["CO2/H2S brine",1928],["chloride solution",912],["H3PO4",788],["organic acid",718],["HClO4",419],["natural water",387],["other",353],["HNO3",329],["alkaline",182],["sulfate solution",105],["sulfamic acid",63],["humidity",18],["carbonate",3]],"mat":[["low-carbon steel",51809],["medium-carbon steel",5621],["pure iron",2380],["stainless steel",1763],["steel, unspecified",1249],["low-alloy steel",532],["high-carbon steel",303],["cast iron",173]],"t":[6,68,20153,21653,6241,4518,4657,601,408,218,198,24],"e":[455,853,1358,1864,2575,3552,4763,6676,9537,14479,17716],"h":[9366,7101,7598,9279,2226,5324,1704,1651],"y":[73,296,212,228,212,283,416,531,455,930,891,1477,1046,1544,1199,1259,2134,1563,2969,2655,3326,2766,2313,3463,2411,2961,3542,2276,2826,2422,2376,4500,2928,2177,1704,705,451,250],"med":80.0,"ads":8616,"arr":4571,"mix":4436,"alloys":967,"comp":779,"claims":34371,"cart":1839},{"id":6,"name":"Al","n":2046,"art":46,"inh":203,"plot":218,"notemp":99,"notime":465,"noyear":0,"tech":[["Weight loss",831],["Potentiodynamic polarization",400],["Image processing",334],["Impedance spectroscopy",257],["Frequency modulation",140],["Atomic absorption",47],["Linear polarization resistance",22],["Hydrogen evolution",15]],"medcls":[["HCl",1237],["chloride solution",525],["alkaline",145],["H2SO4",79],["HNO3",24],["humidity",18],["sulfate solution",18]],"mat":[["Al 1xxx",914],["Al 2xxx",357],["Al, unspecified",325],["Al 7xxx",193],["Al 6xxx",144],["Al 5xxx",113]],"t":[0,0,1079,432,216,152,68,0,0,0,0,0],"e":[23,80,116,188,160,181,186,245,275,294,298],"h":[193,289,221,63,37,590,30,158],"y":[0,0,0,0,39,0,0,0,0,0,144,102,0,36,0,86,0,0,0,0,20,24,150,96,37,123,25,543,68,97,50,172,184,50,0,0,0,0],"med":63.4,"ads":140,"arr":182,"mix":86,"alloys":43,"comp":39,"claims":984,"cart":55},{"id":8,"name":"Cu","n":1745,"art":26,"inh":61,"plot":1073,"notemp":86,"notime":271,"noyear":0,"tech":[["Weight loss",1299],["Potentiodynamic polarization",267],["Impedance spectroscopy",132],["Linear polarization resistance",47]],"medcls":[["H2SO4",1203],["HNO3",205],["HCl",143],["other",72],["chloride solution",68],["sulfate solution",36],["humidity",18]],"mat":[["copper",1745]],"t":[0,1,617,405,351,277,6,2,0,0,0,0],"e":[7,396,143,86,86,59,63,125,157,242,381],"h":[64,109,1137,10,19,17,67,51],"y":[0,0,0,0,0,0,0,0,0,87,0,28,80,1044,0,24,0,68,0,18,0,0,10,23,0,8,0,0,0,136,44,0,105,70,0,0,0,0],"med":62.4,"ads":127,"arr":35,"mix":0,"alloys":18,"comp":14,"claims":452,"cart":31},{"id":9,"name":"Zn","n":207,"art":6,"inh":18,"plot":0,"notemp":0,"notime":90,"noyear":0,"tech":[["Weight loss",122],["Potentiodynamic polarization",29],["Impedance spectroscopy",26],["Potentiostatic polarization",15],["Linear polarization resistance",15]],"medcls":[["H2SO4",80],["HCl",75],["humidity",18],["sulfate solution",18],["chloride solution",16]],"mat":[["zinc",207]],"t":[0,0,68,76,41,12,10,0,0,0,0,0],"e":[5,5,2,5,4,3,9,16,35,36,87],"h":[71,12,16,0,0,0,0,18],"y":[0,0,0,0,0,0,39,0,0,0,0,0,0,36,80,0,0,0,0,0,36,0,0,0,0,0,0,16,0,0,0,0,0,0,0,0,0,0],"med":87.3,"ads":36,"arr":10,"mix":14,"alloys":7,"comp":5,"claims":86,"cart":6},{"id":10,"name":"Brass","n":46,"art":2,"inh":7,"plot":0,"notemp":0,"notime":23,"noyear":0,"tech":[["Potentiodynamic polarization",28],["Weight loss",18]],"medcls":[["humidity",18],["sulfate solution",18],["chloride solution",10]],"mat":[["brass",46]],"t":[0,0,10,18,18,0,0,0,0,0,0,0],"e":[0,0,0,0,0,0,0,0,6,26,14],"h":[3,1,0,0,0,1,0,18],"y":[0,0,0,0,0,0,0,0,0,0,0,0,0,36,0,0,0,0,0,0,0,0,0,0,0,0,0,10,0,0,0,0,0,0,0,0,0,0],"med":86.9,"ads":1,"arr":0,"mix":0,"alloys":1,"comp":0,"claims":15,"cart":2},{"id":7,"name":"Mg","n":12,"art":1,"inh":1,"plot":0,"notemp":0,"notime":8,"noyear":0,"tech":[["Weight loss",4],["Potentiodynamic polarization",4],["Impedance spectroscopy",4]],"medcls":[["HCl",12]],"mat":[["Mg alloy",12]],"t":[0,0,0,12,0,0,0,0,0,0,0,0],"e":[0,0,0,3,0,3,2,2,0,2,0],"h":[0,0,0,0,0,4,0,0],"y":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12,0,0,0,0,0,0,0,0,0,0,0,0,0],"med":49.5,"ads":1,"arr":0,"mix":0,"alloys":1,"comp":1,"claims":101,"cart":7}],"pairs":[{"a":1,"b":8,"n":60,"art":3,"med":9.73,"mad":13.05,"w5":21.7,"w10":40.0,"r":0.66,"grid":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,1,1,3,2,0],[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,1,0],[0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,2,0,2,2],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,2,3],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,4,6],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,2],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5]]},{"a":1,"b":6,"n":45,"art":2,"med":0.94,"mad":2.38,"w5":75.6,"w10":80.0,"r":0.521,"grid":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,2,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,1,4,4,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,1,1,1,5,10],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,8]]},{"a":1,"b":9,"n":36,"art":1,"med":2.28,"mad":2.66,"w5":91.7,"w10":100.0,"r":0.822,"grid":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,3,4,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,5,12],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6]]},{"a":1,"b":10,"n":36,"art":1,"med":4.56,"mad":4.56,"w5":52.8,"w10":86.1,"r":0.741,"grid":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,1,2],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,5,6],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,6],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4]]},{"a":6,"b":8,"n":36,"art":1,"med":7.29,"mad":7.29,"w5":33.3,"w10":61.1,"r":0.652,"grid":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,3,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,2],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,4,2],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,1],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4]]},{"a":6,"b":9,"n":36,"art":1,"med":0.17,"mad":1.73,"w5":100.0,"w10":100.0,"r":0.867,"grid":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,6,2,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,13,4],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5]]},{"a":6,"b":10,"n":36,"art":1,"med":4.02,"mad":4.02,"w5":72.2,"w10":97.2,"r":0.821,"grid":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,2,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,7,3],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,3],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3]]},{"a":8,"b":9,"n":36,"art":1,"med":-7.59,"mad":7.59,"w5":36.1,"w10":69.4,"r":0.78,"grid":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,2,4,1,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,1,4,7,3,1],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,4]]},{"a":8,"b":10,"n":36,"art":1,"med":-3.82,"mad":4.4,"w5":63.9,"w10":83.3,"r":0.847,"grid":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,3,2,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,1,4,4,2,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,4,1,2],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3]]},{"a":9,"b":10,"n":36,"art":1,"med":3.63,"mad":3.63,"w5":63.9,"w10":100.0,"r":0.866,"grid":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,2,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,8,2],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,1],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3]]}]}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const ALL = D.rows[0], T = D.rows.slice(1);
+const byId = Object.fromEntries(D.rows.map(r => [r.id, r]));
+const $ = id => document.getElementById(id);
+const int = n => n.toLocaleString("en-US");
+const pct = (a, b) => b ? (a / b * 100).toFixed(a / b < 0.1 ? 1 : 0) + " %" : "–";
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const svgEl = (tag, attrs) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+
+// name, short remark, and a description; the key is the number of the metal in the database
+const INFO = {
+  1: ["Iron and steel", "Fe", "Pure iron, carbon steels, low-alloy steels, stainless steels and cast iron. Most of the literature on organic inhibitors is about steel in acid, so most of the database is too."],
+  6: ["Aluminium", "Al", "Pure aluminium and its alloys. Aluminium corrodes in acids and in alkaline solutions, so part of the tests are in sodium hydroxide."],
+  8: ["Copper", "Cu", "Pure copper. Many tests are in nitric acid or in chloride solutions, where copper corrodes."],
+  9: ["Zinc", "Zn", "Pure zinc and zinc coatings on steel (galvanized steel)."],
+  10: ["Brass", "CuZn", "An alloy of copper and zinc. The database counts it apart from copper and zinc."],
+  7: ["Magnesium", "Mg", "One magnesium alloy (AZ31) from one article."],
+};
+const code = id => id === 0 ? "All metals" : (INFO[id] ? INFO[id][0] : byId[id].name);
+const short = code;
+const last = a => a.length - 1;
+const TLABEL = i => i === last(ALL.t) ? (D.tlow + 10 * i) + "+" : String(D.tlow + 10 * i);
+const TTEXT = i => i === last(ALL.t) ? (D.tlow + 10 * i) + " K and more" : (D.tlow + 10 * i) + " to " + (D.tlow + 10 * i + 9) + " K";
+const ELABEL = i => i === 0 ? "<0" : String((i - 1) * 10);
+const ETEXT = i => i === 0 ? "below 0 %" : i === 10 ? "90 to 100 % and more" : (i - 1) * 10 + " to " + i * 10 + " %";
+const E = D.edges;
+const HLABEL = i => i === 0 ? "≤" + E[0] : i === E.length ? ">" + E[i - 1] : E[i - 1] + "–" + E[i];
+const HTEXT = i => i === 0 ? "up to " + E[0] + " h" : i === E.length ? "more than " + E[i - 1] + " h" : "more than " + E[i - 1] + " h, up to " + E[i] + " h";
+const YEAR = i => D.yfirst + i - 1;
+const YLABEL = i => i === 0 ? "" : YEAR(i) % 5 === 0 ? String(YEAR(i)) : "";
+const YTEXT = i => i === 0 ? "before " + D.yfirst : String(YEAR(i));
+let chosen = 0, pa = 0, pb = 0;          // the metal of the charts; the two metals of the comparison
+
+// ------------------------------------------------------------------ tooltip
+const tipEl = $("tip");
+function tip(ev, strong, lines) {
+  tipEl.textContent = "";
+  tipEl.append(el("b", "", strong));
+  for (const l of lines) tipEl.append(el("div", "", l));
+  tipEl.style.display = "block";
+  const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  tipEl.style.left = Math.max(6, Math.min(ev.clientX + 14, innerWidth - w - 6)) + "px";
+  tipEl.style.top = Math.max(6, ev.clientY - h - 12 < 6 ? ev.clientY + 16 : ev.clientY - h - 12) + "px";
+}
+const untip = () => { tipEl.style.display = "none"; };
+addEventListener("scroll", untip, true);
+const bar = (v, max) => { const b = el("span", "bar"), t = el("span", "t"), f = el("span", "f");
+  f.style.width = (max ? v / max * 100 : 0) + "%"; f.style.display = "block"; t.append(f); b.append(t, el("span", "n", int(v))); return b; };
+
+// ------------------------------------------------------------------ overview
+function overview() {
+  for (const [v, l] of [[int(T.length), "metals in the database"], [int(ALL.n), "efficiency values"],
+      [pct(byId[1].n, ALL.n), "of the values were measured on iron and steel"], [int(D.compounds2), "compounds were tested on two or more metals"],
+      [int(D.articles2), "articles tested inhibitors on two or more metals"]]) {
+    const k = el("div", "kpi"); k.append(el("div", "v", v), el("div", "l", l)); $("kpis").append(k);
+  }
+  const maxN = Math.max(...T.map(r => r.n)), maxA = Math.max(...T.map(r => r.art));
+  const box = $("classes"), head = el("div", "crow head");
+  head.append(el("span", "", "Metal"), el("span", "", "Efficiency values"), el("span", "", "Articles"), el("span", "", "What the metal covers"));
+  box.append(head);
+  for (const r of T) {
+    const row = el("button", "crow"); row.type = "button"; row.dataset.id = r.id;
+    const nm = el("span", "nm", short(r.id)); nm.append(el("small", "", int(r.alloys) + (r.alloys === 1 ? " alloy, " : " alloys, ") + int(r.inh) + (r.inh === 1 ? " inhibitor" : " inhibitors")));
+    row.append(nm, bar(r.n, maxN), bar(r.art, maxA), el("span", "rule", INFO[r.id] ? INFO[r.id][2] : r.name));
+    row.addEventListener("click", () => { chosen = chosen === r.id ? 0 : r.id; apply(); $("filters").scrollIntoView({ behavior: "smooth" }); });
+    box.append(row);
+  }
+  const ft = $("f-tech"); ft.append(new Option("all metals (" + int(ALL.n) + " values)", 0));
+  for (const r of T) ft.append(new Option(short(r.id) + " (" + int(r.n) + ")", r.id));
+  // pairs
+  const t = $("pairs"), hr = el("tr");
+  for (const [h, c] of [["Two metals", ""], ["Conditions", "num"], ["Articles", "num"], ["Median difference", "num"],
+      ["Typical difference", "num"], ["Within 5 points", "num"], ["Within 10 points", "num"]]) { const th = el("th", c, h); th.style.whiteSpace = "normal"; hr.append(th); }
+  const th = el("thead"); th.append(hr); t.append(th);
+  const tb = el("tbody");
+  D.pairs.forEach((p, i) => {
+    const tr = el("tr", "pick"), td = el("td"), b = el("button", "lnk", code(p.a) + " – " + code(p.b)); b.type = "button"; td.append(b);
+    tr.append(td, el("td", "num", int(p.n)), el("td", "num", int(p.art)), el("td", "num", (p.med > 0 ? "+" : "") + p.med.toFixed(1)),
+      el("td", "num", p.mad.toFixed(1)), el("td", "num", p.w5.toFixed(0) + " %"), el("td", "num", p.w10.toFixed(0) + " %"));
+    if (p.n < D.few) { const m = el("span", "tag", "few"); m.title = "Fewer than " + D.few + " shared conditions: the numbers are uncertain"; m.style.marginLeft = "6px"; td.append(m); }
+    tr.dataset.a = p.a; tr.dataset.b = p.b;
+    tr.addEventListener("click", () => { pa = p.a; pb = p.b; heat(); });
+    tb.append(tr);
+  });
+  t.append(tb);
+  const about = ["The metals are the rows of the table Metals. The metal of an efficiency value is the metal of its test alloy.",
+    "A condition is one compound in one article, in one medium, at one temperature and one concentration, measured by one technique. Where a metal has several values for one condition (for example several alloys or immersion times), the median of these values is used.",
+    "\"Typical difference\" is the median of the absolute difference: half of the conditions differ by less, half by more.",
+    "The comparison of two metals rests on few articles, because few articles test the same compound on two metals. The numbers of a pair with few conditions are uncertain.",
+    "The numbers of adsorption rows, activation rows and measurements of mixtures count the rows whose alloy belongs to the metal. The number of statements counts the statements of the authors that name this metal alone.",
+    "A value without a temperature, an immersion time or a year is not counted in the chart of that quantity. The line below the chart gives the number."];
+  for (const a of about) $("about").append(el("li", "", a));
+  if (D.alloyspage) { const li = el("li", "", "The compositions of the iron alloys are on the page "), a = el("a", "", "Iron alloys");
+    a.href = D.alloyspage; li.append(a, document.createTextNode(".")); $("about").append(li); }
+  if (D.manual) { const li = el("li", "", "The metals, the alloys and the material classes are described in the "), a = el("a", "", "manual of the database");
+    a.href = D.manual + "#c-alloy"; li.append(a, document.createTextNode(", chapter 5.")); $("about").append(li); }
+}
+
+// ------------------------------------------------------------------ two metals against each other
+const STEPS = [[1, 2, "--h1"], [3, 9, "--h2"], [10, 29, "--h3"], [30, 99, "--h4"], [100, Infinity, "--h5"]];
+function heat() {
+  $("pa").value = pa; $("pb").value = pb;
+  const found = D.pairs.find(q => (q.a === pa && q.b === pb) || (q.a === pb && q.b === pa));
+  for (const tr of document.querySelectorAll("#pairs tbody tr")) tr.classList.toggle("on", !!found && +tr.dataset.a === found.a && +tr.dataset.b === found.b);
+  const box = $("heat"), facts = $("heat-facts"), lg = $("heat-legend"); box.textContent = ""; facts.textContent = ""; lg.textContent = "";
+  $("heat-title").textContent = code(pa) + " against " + code(pb).toLowerCase();
+  if (pa === pb) { $("heat-sub").textContent = "Choose two different metals."; return; }
+  if (!found) { $("heat-sub").textContent = "No condition of the database was measured on both metals."; return; }
+  // the pair is stored once; when the menus name it the other way round, the grid is turned and the difference changes its sign
+  const turn = found.a !== pa;
+  const p = turn ? { a: pa, b: pb, n: found.n, art: found.art, med: -found.med, mad: found.mad, w5: found.w5, w10: found.w10, r: found.r,
+    grid: found.grid[0].map((_, i) => found.grid.map(row => row[i])) } : found;
+  $("heat-sub").textContent = "Each square counts the conditions with these two efficiencies, in steps of 5 percentage points. Squares on the dashed line have the same efficiency on both metals. Values below 0 are in the first step."
+    + (p.art < 3 ? " All conditions of this pair come from " + (p.art === 1 ? "one article" : "two articles") + ", so the numbers describe that work and not the metals in general." : "")
+    + (p.n < D.few ? " Only " + int(p.n) + " conditions were measured on both metals, so the numbers are uncertain." : "");
+  for (const [k, v] of [["Conditions", int(p.n)], ["Articles", int(p.art)], ["Median difference", (p.med > 0 ? "+" : "") + p.med.toFixed(1)], ["Typical difference", p.mad.toFixed(1)],
+      ["Within 5 points", p.w5.toFixed(0) + " %"], ["Correlation", p.r == null ? "–" : p.r.toFixed(2)]]) { const d = el("div"); d.append(el("dt", "", k), el("dd", "", v)); facts.append(d); }
+  const G = p.grid.length, W = 520, H = 470, L = 56, Rm = 10, Tm = 10, B = 46, c = Math.min((W - L - Rm) / G, (H - Tm - B) / G), pw = c * G;
+  const s = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Counts of conditions by the efficiency on " + short(p.a) + " and on " + short(p.b) });
+  s.append(svgEl("rect", { x: L, y: Tm, width: pw, height: pw, fill: "none", class: "ax" }));
+  for (let v = 0; v <= 100; v += 20) {
+    const x = L + v / 100 * pw, y = Tm + pw - v / 100 * pw;
+    const tx = svgEl("text", { x, y: Tm + pw + 15, "text-anchor": "middle" }); tx.textContent = v; s.append(tx);
+    const ty = svgEl("text", { x: L - 6, y: y + 4, "text-anchor": "end" }); ty.textContent = v; s.append(ty);
+  }
+  p.grid.forEach((row, j) => row.forEach((n, i) => {
+    if (!n) return;
+    const step = STEPS.find(q => n >= q[0] && n <= q[1]);
+    const r = svgEl("rect", { class: "cell", x: L + i * c + 1, y: Tm + pw - (j + 1) * c + 1, width: c - 2, height: c - 2, rx: 2, fill: `var(${step[2]})` });
+    r.addEventListener("pointermove", ev => tip(ev, int(n) + (n === 1 ? " condition" : " conditions"),
+      [code(p.a) + ": " + (i === 0 ? "below 5 %" : i * 5 + " to " + (i * 5 + 5) + " %"), code(p.b) + ": " + (j === 0 ? "below 5 %" : j * 5 + " to " + (j * 5 + 5) + " %")]));
+    r.addEventListener("pointerleave", untip);
+    s.append(r);
+  }));
+  s.append(svgEl("line", { class: "ref", x1: L, y1: Tm + pw, x2: L + pw, y2: Tm, "pointer-events": "none" }));
+  const xt = svgEl("text", { x: L + pw / 2, y: H - 8, "text-anchor": "middle" }); xt.textContent = "efficiency on " + code(p.a).toLowerCase() + ", %"; s.append(xt);
+  const yt = svgEl("text", { x: 14, y: Tm + pw / 2, "text-anchor": "middle", transform: `rotate(-90 14 ${Tm + pw / 2})` }); yt.textContent = "efficiency on " + code(p.b).toLowerCase() + ", %"; s.append(yt);
+  box.append(s);
+  lg.append(el("span", "", "Conditions in one square:"));
+  for (const [lo, hi, v] of STEPS) { const sp = el("span"), i = el("i"); i.style.background = `var(${v})`; sp.append(i, document.createTextNode(hi === Infinity ? lo + " and more" : lo + " to " + hi)); lg.append(sp); }
+}
+
+// ------------------------------------------------------------------ the chosen metal
+function apply() {
+  const r = byId[chosen];
+  $("f-tech").value = chosen;
+  for (const row of document.querySelectorAll(".crow[data-id]")) row.classList.toggle("on", +row.dataset.id === chosen);
+  $("count").textContent = short(chosen) + ": " + int(r.n) + " of " + int(ALL.n) + " efficiency values";
+  const f = $("facts"); f.textContent = "";
+  for (const [k, v] of [["Efficiency values", int(r.n)], ["Articles", int(r.art)], ["Inhibitors", int(r.inh)], ["Alloys", int(r.alloys)], ["Alloys with a printed composition", int(r.comp)],
+      ["Median efficiency", r.med == null ? "–" : r.med.toFixed(1) + " %"], ["Values read from figures", pct(r.plot, r.n)],
+      ["Values without a temperature", pct(r.notemp, r.n)], ["Adsorption rows", int(r.ads)], ["Activation rows", int(r.arr)], ["Measurements of mixtures", int(r.mix)], ["Statements of the authors", int(r.claims)]]) {
+    const d = el("div"); d.append(el("dt", "", k), el("dd", "", v)); f.append(d);
+  }
+  histo("h-e", "t-e", r.e, ELABEL, ETEXT, "inhibition efficiency, % (the label is the lower end of the bar)", "Efficiency");
+  histo("h-t", "t-t", r.t, TLABEL, TTEXT, "temperature, K (the label is the lower end of the bar)", "Temperature");
+  $("n-t").textContent = r.notemp ? int(r.notemp) + " values have no temperature and are not counted." : "";
+  histo("h-h", "t-h", r.h, HLABEL, HTEXT, "immersion time, hours", "Immersion time");
+  $("n-h").textContent = r.notime ? int(r.notime) + " values (" + pct(r.notime, r.n) + ") have no time and are not counted." : "";
+  histo("h-y", "t-y", r.y, YLABEL, YTEXT, "year of publication", "Year");
+  blist("b-med", r.medcls, k => k); blist("b-mat", r.mat, k => k); blist("b-tech", r.tech, k => k);
+}
+
+function histo(boxId, tableId, bins, label, text, xTitle, head) {
+  const box = $(boxId); box.textContent = "";
+  const tv = $(tableId); tv.textContent = "";
+  const sum = bins.reduce((s, v) => s + v, 0);
+  if (!sum) { box.append(el("div", "empty", "The choice has no values for this chart.")); return; }
+  const W = 560, H = 270, L = 48, Rm = 10, Tp = 22, B = 42, pw = W - L - Rm, ph = H - Tp - B, n = bins.length;
+  const max = Math.max(...bins), mag = Math.pow(10, Math.floor(Math.log10(max))), q = max / mag;
+  const step = Math.max(1, (q <= 1 ? 0.2 : q <= 2 ? 0.5 : q <= 5 ? 1 : 2) * mag), topv = Math.ceil(max / step) * step;
+  const y = v => Tp + ph - v / topv * ph, bw = pw / n;
+  const s = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Histogram: " + xTitle });
+  for (let v = 0; v <= topv + step / 2; v += step) { s.append(svgEl("line", { class: "gl", x1: L, x2: W - Rm, y1: y(v), y2: y(v) }));
+    const t = svgEl("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end" }); t.textContent = int(Math.round(v)); s.append(t); }
+  const hr = el("tr"); hr.append(el("th", "", head), el("th", "num", "Efficiency values"), el("th", "num", "Share")); tv.append(hr);
+  bins.forEach((v, i) => {
+    const lt = svgEl("text", { x: L + i * bw + bw / 2, y: Tp + ph + 15, "text-anchor": "middle" }); lt.textContent = label(i); s.append(lt);
+    const share = pct(v, sum);
+    const tr = el("tr"); tr.append(el("td", "", text(i)), el("td", "num", int(v)), el("td", "num", share)); tv.append(tr);
+    if (!v) return;
+    const w = Math.max(3, Math.min(24, bw - (bw > 12 ? 3 : 2))), x0 = L + i * bw + (bw - w) / 2, h = Math.max(2, Tp + ph - y(v)), r = Math.min(4, h, w / 2);
+    const p = svgEl("path", { class: "col", tabindex: 0, d: `M${x0} ${Tp + ph}V${y(v) + r}q0 ${-r} ${r} ${-r}H${x0 + w - r}q${r} 0 ${r} ${r}V${Tp + ph}Z` });
+    const show = ev => tip(ev, int(v) + (v === 1 ? " value" : " values"), [text(i), share + " of the counted values"]);
+    p.addEventListener("pointermove", show); p.addEventListener("pointerleave", untip);
+    p.addEventListener("focus", () => { const b = p.getBoundingClientRect(); show({ clientX: b.left + b.width / 2, clientY: b.top }); }); p.addEventListener("blur", untip);
+    s.append(p);
+  });
+  s.append(svgEl("line", { class: "ax", x1: L, x2: W - Rm, y1: Tp + ph, y2: Tp + ph }));
+  const xt = svgEl("text", { x: L + pw / 2, y: H - 6, "text-anchor": "middle" }); xt.textContent = xTitle; s.append(xt);
+  const yt = svgEl("text", { x: 8, y: 12 }); yt.textContent = "efficiency values"; s.append(yt);
+  box.append(s);
+}
+function blist(id, list, name) {
+  const box = $(id); box.textContent = "";
+  if (!list.length) { box.append(el("div", "empty", "No values.")); return; }
+  const max = list[0][1];
+  for (const [k, v] of list) { const row = el("div", "mrow"), t = el("span", "t"), f = el("span", "f"); f.style.width = (v / max * 100) + "%"; f.style.display = "block";
+    t.append(f); row.append(el("span", "", name(k)), t, el("span", "n", int(v))); box.append(row); }
+}
+
+overview();
+for (const id of ["pa", "pb"]) { for (const r of T) $(id).append(new Option(short(r.id), r.id)); }
+pa = D.pairs.length ? D.pairs[0].a : T[0].id; pb = D.pairs.length ? D.pairs[0].b : T[1].id;
+$("pa").addEventListener("change", e => { pa = +e.target.value; heat(); });
+$("pb").addEventListener("change", e => { pb = +e.target.value; heat(); });
+$("f-tech").addEventListener("change", e => { chosen = +e.target.value; apply(); });
+$("f-reset").addEventListener("click", () => { chosen = 0; apply(); });
+heat(); apply();
+</script>
+<div id="db-version" style="margin:2.5em auto 1em;padding:.8em 1em;max-width:70em;border-top:1px solid rgba(128,128,128,.5);font:13px/1.5 system-ui,sans-serif;color:inherit;opacity:.75">Corrosion inhibitor database pages, version 2026.12.26 (written on 26 December 2026), built at git commit 6f537be8. Each page states the date of its own data. <a href="index.html" style="color:inherit">List of all pages</a>.</div>
+</body>
+</html>
